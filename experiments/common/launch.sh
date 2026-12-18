@@ -9,14 +9,16 @@
 #   TIME=HH:MM:SS             wall time of the job (the weatherai account allows < 12 h, e-ext allows 12 h)
 #   CHAIN=N                   chain N consecutive jobs (max 4), each continues from the previous one
 #   MAIL_USER=<address>       email when the job ends or fails (not stored in the repo)
-#   BASE, WG, PRIV, BASE_RUN, NODES   paths / base model (defaults below)
+#   BASE      your directory in the project (default /e/project1/weatherai/$USER); it must contain
+#             WeatherGenerator/ and WeatherGenerator-private/
+#   WG, PRIV, BASE_RUN, NODES   override the checkout paths / base model / number of nodes
 set -euo pipefail
 
 CONFIG="${1:?config file (relative to WeatherGenerator/, e.g. config/baseline16.yml)}"
 STREAMS="${2:?streams directory (relative to WeatherGenerator/, e.g. config/streams/baseline16/)}"
 MODE="${3:-smoke}"
 
-BASE="${BASE:-/e/project1/weatherai/tsartsali1}"
+BASE="${BASE:-/e/project1/weatherai/$USER}"
 WG="${WG:-$BASE/WeatherGenerator}"
 PRIV="${PRIV:-$BASE/WeatherGenerator-private}"
 BASE_RUN="${BASE_RUN:-atmofs03}"
