@@ -1,0 +1,36 @@
+# TEMPLATE for inference on a decadal hindcast (one start date / one member per dataset).
+# run_infer.sh (DECADAL_DATASET=...) copies the experiment streams and replaces dailyEra5.yml by this file;
+# the dataset path below is substituted. The stream NAME must stay `dailyEra5` (module names in the checkpoint).
+#
+# - anemoi_config.dataset    : the decadal hindcast as an anemoi dataset on the SAME 1 deg grid, with
+#                              the SAME variable names and units as the ERA5 training dataset.
+# - anemoi_config.statistics : normalisation statistics taken from the ERA5 TRAINING dataset, so
+#                              that the decadal fields are normalised exactly like the training data.
+#                              (verify that your anemoi-datasets version supports this option)
+# - filenames                : must exist, but is ignored when anemoi_config is set.
+dailyEra5 :
+  type : anemoi
+  stream_id : 1
+  filenames : ['/e/scratch/weatherai/tsartsali1/ERA5_d_1deg_1979-2020.zarr']
+  anemoi_config:
+    dataset: /PATH/TO/decadal_hindcast.zarr
+    statistics: /e/scratch/weatherai/tsartsali1/ERA5_d_1deg_1979-2020.zarr
+  forcing : True
+  loss_weight : 1.
+  token_size : 8
+  max_num_targets: -1
+  embed :
+    net : transformer
+    num_tokens : 1
+    num_heads : 8
+    dim_embed : 256
+    num_blocks : 2
+  embed_target_coords :
+    net : linear
+    dim_embed : 256
+  target_readout :
+    num_layers : 2
+    num_heads : 4
+  pred_head :
+    ens_size : 1
+    num_layers : 1
