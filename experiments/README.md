@@ -26,14 +26,14 @@ what is verified is in [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). Nothing here desc
 
 | Name | Frozen | Streams | Targets | Purpose |
 |---|---|---|---|---|
-| `baseline_domenico` | colleague's list: `global`, `local`, `adapter`, `q_cells`, `latent`, `ERA5` (forecast engine trainable) | exactly his: `ERA5` (6-hourly O96) + `dailyEra5` + `EOBS` | all points | exact copy of the colleague's setup, a reference |
+| `baseline_domenico` | the colleague's list: `global`, `local`, `adapter`, `q_cells`, `latent` (forecast engine **trainable**) | `dailyEra5` + `EOBS` (same folder as `baseline16`) | all points (reader `grep`) | `baseline16` with only the forecast engine unfrozen |
 | `baseline16` | `global`, `local`, `adapter`, `q_cells`, `latent`, `forecast_engine` (all except the decoder) | `dailyEra5` + `EOBS` | all points (reader `grep`) | baseline for the method below |
 | `plain` stage 1 -> 2 | stage 1: as `baseline16`; stage 2: nothing | `dailyEra5` + `EOBS` (reader `eobs`) | land only | the method |
 | `oro` stage 1 -> 2 | as `plain` | as `plain` + elevation as target `geoinfo` | land only | `plain` with orography |
 
 Comparisons: `baseline16` vs `plain` stage 1 (only difference: land-only targets), `plain` vs `oro`
-(only difference: elevation), stage 1 vs stage 2 of the same experiment. A further run with the forecast
-engine trainable but land-only targets would isolate the freezing choice (not planned yet).
+(only difference: elevation), `baseline16` vs `baseline_domenico` (only difference: forecast engine frozen or
+trainable), stage 1 vs stage 2 of the same experiment.
 
 Common settings: train 1980-2010, validation 2011-2012, daily windows (24 h), forecast `num_steps: 0`,
 16 mini-epochs of 4096 samples (the default), `max_num_targets: -1` (all points of the day), 1 node (4 GPUs),
@@ -45,7 +45,7 @@ Intended later: test 2013-2020 (ERA5 ends 2020) and decadal hindcasts compared w
 | File | Contents |
 |---|---|
 | `config/streams/*/dailyEra5.yml` | daily ERA5 1 deg zarr, reader `anemoi`, `forcing: True` (input only), stream_id 1, all time-varying variables (humidity, temperature, wind at pressure levels, `z_500`, `10u`, `10v`, `2t`); `baseline16`/`plain`/`oro` have no `source` line |
-| `config/streams/eobs_era5/dailyEra5.yml` | the colleague's original; has `source: ['']`, which with the anemoi reader selects no variable |
+| `config/streams/eobs_era5/dailyEra5.yml` | the colleague's original (record only, no run uses it); has `source: ['']`, which with the anemoi reader selects no variable |
 | `config/streams/eobs_era5/era5.yml` | the pre-training ERA5 stream (6-hourly O96, `forcing: True`, stream_id 0), from the shared data folder |
 | `config/streams/{baseline16,eobs_era5}/eobs.yml` | E-OBS target, reader `grep`, `diagnostic: True`, `max_num_targets: -1` |
 | `config/streams/{plain,oro}/eobs.yml` | E-OBS target, reader `eobs`, `diagnostic: True`, `drop_nan_points: True`, `max_num_targets: -1`; `oro` adds `geoinfo_channels: ['elevation']` and `geoinfo_file` |
@@ -55,10 +55,10 @@ The stream files are short; open them directly (`config/streams/<name>/`) to see
 
 ## Where things are
 
-- `config/baseline16.yml`, `config/config_ap13_train.yml`, `config/eobs_ft_stage1.yml`, `config/eobs_ft_stage2.yml`:
-  training configs. They live under `config/` because the launcher copies uncommitted files only from there
+- `config/baseline16.yml`, `config/baseline_domenico.yml`, `config/eobs_ft_stage1.yml`, `config/eobs_ft_stage2.yml`:
+  training configs (`config/config_ap13_train.yml` is the colleague's original, kept as a record). They live under `config/` because the launcher copies uncommitted files only from there
   (`plain` and `oro` share the two stage configs and differ only in the streams folder).
-- `config/streams/{baseline16,eobs_era5,plain,oro}/`: the stream files.
+- `config/streams/{baseline16,plain,oro}/`: the stream files (`eobs_era5/` is the colleague's original, record only).
 - `packages/readers_extra/.../data_reader_eobs.py` (+ 4 lines in `registry.py`): the `eobs` reader. A copy of the
   `grep` reader with the extra options `drop_nan_points` and `geoinfo_*`; the `grep` reader itself is unchanged.
 - `scripts/eobs_make_static.py`: builds the static elevation file needed by `oro`.

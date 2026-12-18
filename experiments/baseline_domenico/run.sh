@@ -1,4 +1,4 @@
 #!/bin/bash
-# baseline_domenico: exactly the colleague's files (config_ap13_train.yml + streams in config/streams/eobs_era5/).
-# Usage: bash experiments/{name}/run.sh smoke|full     (see experiments/common/launch.sh for options)
-exec bash "$(dirname "$0")/../common/launch.sh" config/config_ap13_train.yml config/streams/eobs_era5/ "${1:-smoke}"
+# baseline_domenico: like baseline16 (same streams, same settings) but with the colleague's freezing list,
+# i.e. the forecast engine is trainable. Usage: bash experiments/baseline_domenico/run.sh smoke|full
+exec bash "$(dirname "$0")/../common/launch.sh" config/baseline_domenico.yml config/streams/baseline16/ "${1:-smoke}"

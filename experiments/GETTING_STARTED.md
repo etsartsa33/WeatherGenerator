@@ -188,7 +188,7 @@ Outputs (links in your clone point to the same places):
 
 Open the `.out`/`.err` of the smoke test and check:
 
-1. The streams are the ones of the experiment (`dailyEra5` and `EOBS`; `baseline_domenico` also has `ERA5`).
+1. The streams are `dailyEra5` and `EOBS` (all four experiments).
 2. The line `dailyEra5: source channels: [...]` lists variables. **An empty list `[]` means the stream gets no
    input** (this is what `source: ['']` does with the anemoi reader).
 3. The model `atmofs03` is loaded without a size-mismatch error.

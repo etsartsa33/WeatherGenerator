@@ -1,0 +1,75 @@
+# (C) Copyright 2025 WeatherGenerator contributors.
+#
+# This software is licensed under the terms of the Apache Licence Version 2.0
+# which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
+#
+# In applying this licence, ECMWF does not waive the privileges and immunities
+# granted to it by virtue of its status as an intergovernmental organisation
+# nor does it submit to any jurisdiction.
+
+# baseline_domenico: the colleague's freezing list (global, local, adapter, q_cells, latent; the forecast
+# engine is TRAINABLE) with everything else identical to baseline16 (16 mini-epochs, lr_max 1e-4,
+# 1980-2010 train, 2011-2012 validation) and the same streams (config/streams/baseline16/: dailyEra5 + EOBS,
+# no 6-hourly ERA5 stream). The only difference to baseline16 is that the forecast engine is not frozen.
+freeze_modules: ".*global.*|.*local.*|.*adapter.*|.*q_cells.*|.*latent.*"
+
+general:
+
+  # mutable parameters
+  istep: 0
+  rank: ???
+  world_size: ???
+
+  # local_rank, 
+  # with_ddp,
+  # data_path_*, 
+  # model_path, 
+  # run_path, 
+  # path_shared_
+  
+  multiprocessing_method: "fork"
+
+  desc: ""
+  run_id: ???
+  run_history: []
+
+train_logging:
+  checkpoint: 250
+
+# config for training
+training_config:
+  
+  # training_mode: "masking", "student_teacher", "latent_loss"
+  training_mode: ["masking"]
+
+
+  num_mini_epochs: 16 # ----DOMENICO CHANGED FROM HERE
+
+  start_date: 1980-01-01T00:00
+  end_date: 2010-12-31T00:00
+  time_window_step: 24:00:00
+  time_window_len: 24:00:00    # -------- TO HERE
+  
+  learning_rate_scheduling :
+    lr_start: 1e-6
+    lr_max: 1e-4
+    lr_final_decay: 2e-6
+    lr_final: 0.0
+    num_steps_warmup: 256
+    num_steps_cooldown: 512
+    policy_warmup: "cosine"
+    policy_decay: "cosine"
+    policy_cooldown: "linear"
+    parallel_scaling_policy: "sqrt"
+
+  forecast :
+      time_step: 24:00:00 # ------- THESE ONES AS WELL --------#
+      offset: 0
+      num_steps: 0
+      policy: "fixed"
+
+validation_config :
+      start_date: 2011-01-01T00:00    # ----- DOMENICO CHANGED THESE TWO TOO -----#
+      end_date: 2012-12-31T00:00
+      time_window_step: 24:00:00
+      time_window_len: 24:00:00

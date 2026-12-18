@@ -27,5 +27,6 @@ One entry per submitted run. Add results only after they have been seen.
 ## Notes
 
 - With the anemoi reader, `source: ['']` selects no variable (read from the code, not yet seen in a log). The
-  original `config/streams/eobs_era5/dailyEra5.yml` has that line, so in `baseline_domenico` the daily stream may
-  contribute no input; the 6-hourly `ERA5` stream would then be the only input. `baseline16` removes the line.
+  original `config/streams/eobs_era5/dailyEra5.yml` has that line, so in the colleague's setup the daily stream may
+  have contributed no input, with the 6-hourly `ERA5` stream as the only input. `baseline16` and `baseline_domenico`
+  use only the daily stream, with the line removed.
