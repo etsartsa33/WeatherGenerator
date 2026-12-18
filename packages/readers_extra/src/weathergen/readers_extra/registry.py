@@ -12,6 +12,10 @@ def get_extra_reader(stream_type: str) -> object | None:
             from weathergen.readers_extra.data_reader_grep import DataReaderGREP
 
             return DataReaderGREP
+        case "eobs":
+            from weathergen.readers_extra.data_reader_eobs import DataReaderEOBS
+
+            return DataReaderEOBS
         case "iconesm":
             from weathergen.readers_extra.data_reader_icon_esm import DataReaderIconEsm
 
