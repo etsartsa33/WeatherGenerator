@@ -1,0 +1,31 @@
+EOBS :
+  type : grep
+  stream_id : 2
+  filenames : ['/e/scratch/weatherai/tsartsali1/E-OBS_d_.1deg_1980-2024_v2.zarr']
+  #source : ['hu'] 
+  #source_exclude: ['']
+  #target: ['hu', 'pr', 'tg', 'tn', 'tx', 'w10']
+  # ['tn', 'w10', 'tx', 'hu', 'pr', 'tg', 'slp' ]
+  diagnostic: True
+  loss_weight : 1.
+  # masking_rate : 0.6
+  # masking_rate_none : 0.05
+  token_size : 8
+  # tokenize_spacetime : True
+  max_num_targets: -1
+  embed : 
+    net : transformer
+    num_tokens : 1
+    num_heads : 8
+    dim_embed : 256
+    num_blocks : 2
+  embed_target_coords :
+    net : linear
+    dim_embed : 256
+  target_readout :
+    # type : 'obs_value'  # token or obs_value
+    num_layers : 2
+    num_heads : 4
+  pred_head :
+    ens_size : 1
+    num_layers : 1
