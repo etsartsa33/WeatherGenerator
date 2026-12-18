@@ -6,6 +6,9 @@ One entry per submitted run. Add results only after they have been seen.
 |---|---|---|---|---|---|---|
 | 2026-12-18 | baseline16 (smoke) | jd7zvq7t | 3236957 | e-ext-2025e01-128, 2 h | 1 mini-epoch, 64 samples. Submitted with the colleague's freezing list (before `baseline16.yml` froze the forecast engine) | queued |
 | 2026-12-18 | baseline16 (full) | drk3clns | 3237236 | e-ext-2025e01-128, 12 h | 16 mini-epochs, forecast engine frozen | queued |
+| 2026-12-18 | plain stage 1 (smoke) | psmkf578 | 3238874 | e-ext-2025e01-128, 2 h | 1 mini-epoch, 64 samples; first test of the `eobs` reader (land only) | queued |
+| 2026-12-18 | plain stage 1 (full) | hq2vk0v6 | 3238910 | e-ext-2025e01-128, 12 h | 16 mini-epochs, everything frozen except the decoder, land-only targets, mail on end/failure | queued |
+| 2026-12-18 | oro stage 1 (full) | hcm3e9gl | 3239509 | e-ext-2025e01-128, 12 h | 16 mini-epochs, everything frozen except the decoder, land-only targets + elevation as target geoinfo, mail on end/failure. No smoke test (same reader and freezing as `plain`) | queued |
 
 ## Verified so far
 
@@ -15,6 +18,8 @@ One entry per submitted run. Add results only after they have been seen.
   checkout, including uncommitted files under `config/`).
 - With the `weatherai` account jobs of 12 h are rejected (`QOSMaxWallDurationPerJobLimit`); 6 h and 2 h are
   accepted. With `e-ext-2025e01-128` 12 h is accepted.
+- Static elevation file for `oro` built from E-OBS v34.0e (`E-OBS_static_0.1deg.zarr`): grid matches the E-OBS zarr,
+  130140 land points, no missing elevation over land (reader not yet run on it).
 - `atmofs03`, the daily ERA5 and E-OBS zarr files and the 6-hourly O96 ERA5 file exist at the expected paths.
 
 ## Not verified yet

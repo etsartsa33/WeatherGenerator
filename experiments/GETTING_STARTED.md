@@ -141,10 +141,29 @@ ls -d /e/scratch/weatherai/tsartsali1/ERA5_d_1deg_1979-2020.zarr \
   grid, the `*_mean`/`*_std` normalisation variables of E-OBS).
 - If you are not the person who owns that folder, copy the files to your own scratch folder, or edit the
   `filenames:` lines in `config/streams/*/*.yml` (the paths there are absolute) and make sure you can read them.
-- Only for the `oro` experiment: the E-OBS elevation file and the static zarr built from it, see
-  `scripts/eobs_make_static.py` (the file is a netCDF named like `elev_ens_0.1deg_reg_v*.nc` from ECA&D; it
-  must be on the same 0.1 deg grid as the E-OBS zarr, the script stops with an error if not). **TODO:
-  not downloaded or built yet.**
+- Only for the `oro` experiment: the static elevation file. Download the E-OBS elevation netCDF on the login node
+  (the compute nodes have no internet) and build the static zarr from it:
+
+  ```bash
+  cd /e/scratch/weatherai/$USER
+  curl -fL -o elev_ens_0.1deg_reg_v34.0e.nc "https://knmi-ecad-assets-prd.s3.amazonaws.com/ensembles/data/Grid_0.1deg_reg_ensemble/elev_ens_0.1deg_reg_v34.0e.nc"
+  cd /e/project1/weatherai/$USER/WeatherGenerator
+  .venv/bin/python scripts/eobs_make_static.py \
+    --eobs /e/scratch/weatherai/$USER/E-OBS_d_.1deg_1980-2024_v2.zarr \
+    --elevation /e/scratch/weatherai/$USER/elev_ens_0.1deg_reg_v34.0e.nc \
+    --probe-var tg \
+    --out /e/scratch/weatherai/$USER/E-OBS_static_0.1deg.zarr
+  ```
+
+  Done on 2026-12-18 with E-OBS version v34.0e (548 KB file, variable `elevation`, 465 x 705 points at 0.1 deg,
+  25.05-71.45 N, -24.95-45.45 E). The script reported 130140 land points (39.7 %, from `tg`), elevation over land
+  -405 to 4164 m, no missing values over land, and stops with an error if a point of the E-OBS grid is more than
+  0.01 deg from the elevation grid. The result opens with `xr.open_zarr(..., consolidated=None)` and has `elevation`
+  and `land_mask`. The zarr warning about consolidated metadata (format 3) is harmless. The `geoinfo_file` line in
+  `config/streams/oro/eobs.yml` points to this file; change the path if yours is elsewhere. The reader has **not**
+  yet been run on it on the cluster.
+- ncdump (to look into a netCDF header): `ml netCDF/4.9.2-serial` works in the default environment
+  (the 4.9.3 versions need `Stages/2026`).
 
 ## 8. Run an experiment
 
@@ -209,17 +228,13 @@ A small script that does these checks automatically is planned (**TODO**) once a
 Trying a limit costs nothing: `sbatch --test-only --account=<acct> --partition=booster --nodes=1 --gres=gpu:4 --time=<hh:mm:ss> --wrap=hostname`
 only reports whether a job would be accepted. A job uses a whole node (4 GPUs) for up to the time you ask.
 
-## 11. Troubleshooting (all happened)
+## 11. Troubleshooting
+
+Add an entry whenever something goes wrong and gets solved (message, cause, fix).
 
 | Message | Cause and fix |
 |---|---|
-| `No module named 'dacite'` when running `launch-slurm.py` | it must run in the private repo's environment: `uv run --project <private repo> <private repo>/hpc/launch-slurm.py ...` (the run scripts do this) |
-| `config file ... does not exist` from the launcher | run it from inside `WeatherGenerator/`; config paths are relative to it |
-| `QOSMaxWallDurationPerJobLimit` | job time too long for the account: use `ACCOUNT=e-ext-2025e01-128`, or a shorter `TIME=` |
-| `scontrol update ... not allowed to modify ... of a pending job` | a submitted job cannot be changed; cancel and resubmit (use `MAIL_USER=` at submission) |
-| `git checkout experiments-eobs` says untracked files would be overwritten | move your own copies of `config/baseline16.yml`, `config/streams/baseline16`, `experiments/` aside first |
-| `git checkout main`: pathspec 'main' did not match | the fork has `develop` (and `experiments-eobs`), not `main` |
-| A stream gives no input | check for `source: ['']` in its yml (anemoi reader); remove the line to use all variables |
+| | |
 
 ## 12. Working rules
 

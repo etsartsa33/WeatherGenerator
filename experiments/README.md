@@ -35,6 +35,38 @@ Comparisons: `baseline16` vs `plain` stage 1 (only difference: land-only targets
 (only difference: elevation), `baseline16` vs `baseline_domenico` (only difference: forecast engine frozen or
 trainable), stage 1 vs stage 2 of the same experiment.
 
+### Differences at a glance
+
+Everything not listed is identical in all runs (see "Common settings" below).
+
+| | `baseline_domenico` | `baseline16` | `plain` stage 1 | `plain` stage 2 | `oro` stage 1 | `oro` stage 2 |
+|---|---|---|---|---|---|---|
+| Starts from | `atmofs03` | `atmofs03` | `atmofs03` | `plain` stage 1 | `atmofs03` | `oro` stage 1 |
+| Input streams | `dailyEra5` | `dailyEra5` | `dailyEra5` | `dailyEra5` | `dailyEra5` | `dailyEra5` |
+| Target reader | `grep` | `grep` | `eobs` | `eobs` | `eobs` | `eobs` |
+| Target points | all (sea included) | all (sea included) | land only | land only | land only | land only |
+| Elevation as decoder input | no | no | no | no | **yes** | **yes** |
+| `global`, `local`, `adapter`, `q_cells`, `latent` | frozen | frozen | frozen | **trainable** | frozen | **trainable** |
+| `forecast_engine` | **trainable** | frozen | frozen | **trainable** | frozen | **trainable** |
+| Decoder, new daily-ERA5 embedding | trainable | trainable | trainable | trainable | trainable | trainable |
+| lr_max | 1e-4 | 1e-4 | 1e-4 | **1e-5** | 1e-4 | **1e-5** |
+| Mini-epochs | 16 | 16 | 16 | 16 | 16 | 16 |
+| Config file | `baseline_domenico.yml` | `baseline16.yml` | `eobs_ft_stage1.yml` | `eobs_ft_stage2.yml` | `eobs_ft_stage1.yml` | `eobs_ft_stage2.yml` |
+| Streams folder | `streams/baseline16/` | `streams/baseline16/` | `streams/plain/` | `streams/plain/` | `streams/oro/` | `streams/oro/` |
+
+### Scope: what each comparison tells you
+
+| Compare | Only difference | Question it answers |
+|---|---|---|
+| `baseline16` vs `baseline_domenico` | forecast engine frozen or trainable | does training the forecast engine help ERA5 -> E-OBS? |
+| `baseline16` vs `plain` stage 1 | land-only targets (and the `eobs` reader) | does dropping the sea points help? |
+| `plain` vs `oro` (same stage) | elevation as decoder input | does orography help? |
+| stage 1 vs stage 2 of one experiment | everything unfrozen, lr 1e-5, 16 more mini-epochs | is the second stage worth it? (it also has more training, so part of a gain can come from that) |
+
+Scope of the whole study: daily ERA5 (1 deg) -> daily E-OBS (0.1 deg) over Europe, fine-tuned from `atmofs03`;
+evaluation first on held-out years (2013-2020), then on decadal hindcasts compared with observations.
+Not in scope for now: forecasts beyond the E-OBS period, sub-daily output, other regions, pre-training from scratch.
+
 Common settings: train 1980-2010, validation 2011-2012, daily windows (24 h), forecast `num_steps: 0`,
 16 mini-epochs of 4096 samples (the default), `max_num_targets: -1` (all points of the day), 1 node (4 GPUs),
 masking training mode. Stage 2 uses 16 mini-epochs as well (adjustable in `config/eobs_ft_stage2.yml`).
