@@ -1,0 +1,28 @@
+# plain: no static fields.
+# E-OBS 0.1 deg daily as DIAGNOSTIC target (not a model input), land points only (drop_nan_points).
+# Uses the separate `eobs` reader (packages/readers_extra/.../data_reader_eobs.py); the `grep` reader
+# used by baseline16 is unchanged.
+EOBS :
+  type : eobs
+  stream_id : 2
+  filenames : ['/e/scratch/weatherai/tsartsali1/E-OBS_d_.1deg_1980-2024_v2.zarr']
+  diagnostic: True
+  drop_nan_points: True      # drop points where ALL variables are NaN (sea) -> never predicted
+  max_num_targets: -1        # all (land) points of the day, like baseline16
+  loss_weight : 1.
+  token_size : 8
+  embed :
+    net : transformer
+    num_tokens : 1
+    num_heads : 8
+    dim_embed : 256
+    num_blocks : 2
+  embed_target_coords :
+    net : linear
+    dim_embed : 256
+  target_readout :
+    num_layers : 2
+    num_heads : 4
+  pred_head :
+    ens_size : 1
+    num_layers : 1
