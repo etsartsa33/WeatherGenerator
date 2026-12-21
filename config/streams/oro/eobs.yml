@@ -2,7 +2,7 @@
 # Build the static file first with scripts/eobs_make_static.py
 # E-OBS 0.1 deg daily as DIAGNOSTIC target (not a model input), land points only (drop_nan_points).
 # Uses the separate `eobs` reader (packages/readers_extra/.../data_reader_eobs.py); the `grep` reader
-# used by baseline16 is unchanged.
+# used by baseline16 only gained an optional `stage` argument.
 EOBS :
   type : eobs
   stream_id : 2

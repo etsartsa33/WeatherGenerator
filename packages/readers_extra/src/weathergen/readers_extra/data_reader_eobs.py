@@ -22,6 +22,7 @@ from weathergen.datasets.data_reader_base import (
     TIndex,
     check_reader_data,
 )
+from weathergen.train.utils import Stage
 
 _logger = logging.getLogger(__name__)
 
@@ -40,6 +41,7 @@ class DataReaderEOBS(DataReaderTimestep):
         tw_handler: TimeWindowHandler,
         filename: Path,
         stream_info: dict,
+        stage: Stage | None = None,
     ) -> None:
         """
         Construct data reader for the E-OBS zarr dataset (GREP layout) with extras
@@ -50,6 +52,8 @@ class DataReaderEOBS(DataReaderTimestep):
             filename (and path) of dataset
         stream_info :
             information about stream
+        stage :
+            train/val stage; passed by the data sampler to every reader, not used here
 
         Returns
         -------
