@@ -234,7 +234,7 @@ Add an entry whenever something goes wrong and gets solved (message, cause, fix)
 
 | Message | Cause and fix |
 |---|---|
-| | |
+| Job ends after 30-60 s with state COMPLETED, exit code 0, no training | The shell trace (`.err`) shows no Python error, because the Python output is in `output.<jobid>.txt` in the log folder (`/e/scratch/weatherai/shared_work/logs/<run_id>/`). Look at its last lines for a `Traceback`. Example: `TypeError: DataReaderEOBS.__init__() got an unexpected keyword argument 'stage'` = the data sampler passes `stage` to every reader and the reader did not accept it; fixed by adding the argument. To find such errors early, run `uv run python scripts/test_readers.py config/streams/<folder>` on the login node before submitting. |
 
 ## 12. Working rules
 

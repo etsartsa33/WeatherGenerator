@@ -7,7 +7,9 @@ into daily E-OBS (0.1 deg), and later use it to downscale decadal predictions (d
 All runs are on JUPITER (JSC). The code is a fork of the ECMWF WeatherGenerator; this branch
 (`experiments-eobs`) only adds files, plus one new reader.
 
-**Status (2026-12-18): two `baseline16` jobs submitted, nothing finished, no results.** What was submitted and
+Data, periods and variables: [DATA.md](DATA.md).
+
+**Status (2026-12-21): the five jobs submitted on 2026-12-18 all stopped after about a minute at the reader (a missing `stage` argument, fixed in the code); no training has run yet, no results.** What was submitted and
 what is verified is in [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). Nothing here describes results that have not been seen.
 
 ## The idea in short
@@ -92,7 +94,7 @@ The stream files are short; open them directly (`config/streams/<name>/`) to see
   (`plain` and `oro` share the two stage configs and differ only in the streams folder).
 - `config/streams/{baseline16,plain,oro}/`: the stream files (`eobs_era5/` is the colleague's original, record only).
 - `packages/readers_extra/.../data_reader_eobs.py` (+ 4 lines in `registry.py`): the `eobs` reader. A copy of the
-  `grep` reader with the extra options `drop_nan_points` and `geoinfo_*`; the `grep` reader itself is unchanged.
+  `grep` reader with the extra options `drop_nan_points` and `geoinfo_*`; the `grep` reader itself only gained an optional `stage` argument (the data sampler passes it to every reader).
 - `scripts/eobs_make_static.py`: builds the static elevation file needed by `oro`.
 - `experiments/<name>/run*.sh`: one command per run; `experiments/common/launch.sh` builds the launcher call.
 - `experiments/templates/`: a draft stream for decadal hindcasts (not tested).
